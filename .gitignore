@@ -5,3 +5,10 @@
 .beads-credential-key
 .beads/proxieddb/
 *.gate.lock*
+
+# Vale: synced style packages (vale sync); config/vocabularies and lazer styles stay tracked
+.vale/styles/*
+!.vale/styles/lazer/
+!.vale/styles/config/
+.vale/styles/config/*
+!.vale/styles/config/vocabularies/
