@@ -4,7 +4,18 @@
       {
         "hooks": [
           {
-            "command": "bd prime --hook-json",
+            "command": "bash scripts/bd-prime-slim.sh",
+            "type": "command"
+          }
+        ],
+        "matcher": ""
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "command": "bash scripts/bd-prime-slim.sh",
             "type": "command"
           }
         ],
