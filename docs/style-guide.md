@@ -23,9 +23,8 @@ and safely edit a doc without misreading its structure.
 3. **Present tense.** Describe what the system does now, not what it
    will or would do. Reserve "will" for ADR consequences, not
    how-to docs.
-4. **Short, single-purpose sentences.** One claim per sentence. Split
-   compound sentences joined by "and" or "which" when each half stands
-   alone.
+4. **Short, single-purpose sentences.** One claim per sentence. Split compound
+   sentences joined by "and" or "which" when each half is a complete sentence.
 5. **One term per concept, everywhere.** Pick a single name for each
    thing — e.g. "backend," not "upstream," "endpoint," and "target"
    interchangeably — and use it in every doc.
@@ -44,6 +43,5 @@ and safely edit a doc without misreading its structure.
     wasn't trivial to the reader. (The adverbial "just" meaning "only,"
     as in "returns just the listener status," is fine; the ban targets
     minimizing a step's difficulty, not the word itself.)
-11. **Depart from any rule above when it makes a doc clearer.** These
-    are defaults, not a lint gate — judgment beats mechanical
-    compliance.
+11. **Depart from any rule above when it makes a doc clearer.** These are
+    defaults that judgment overrides, and the Vale lint is advisory.
