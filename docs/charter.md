@@ -12,26 +12,25 @@ connections alive when clients change address, and uses as little CPU and
 memory as it can.
 
 The charter lists what lazer promises, and anything it doesn't promise is
-undefined. Trade-offs follow the [stance](stance.md).
+undefined. The promises hold from v1.0 at the latest. Trade-offs follow the
+[stance](stance.md).
 
 ## Promises
 
-1. **Routing.** lazer supports HTTPRoute, TLSRoute with BackendTLSPolicy, and
+1. **Routing.** lazer supports HTTPRoute with BackendTLSPolicy, TLSRoute, and
    GRPCRoute, in that priority order. It also offers a best-effort migration
-   path from Ingress, which compiles into the same routing model. Migration
-   support for well-known third-party Ingress annotations may follow if users
-   ask for it.
+   path from Ingress, which compiles into the same routing model.
 2. **Conformance.** For each resource it supports, lazer passes the Gateway API
    Core conformance tests, plus an explicitly listed set of Extended features.
    CI verifies this.
 3. **Client protocols.** lazer serves HTTP/1.1 and HTTP/2. It also serves
-   HTTP/3 whenever UDP reaches it.
+   HTTP/3 on every HTTPS listener, unless you turn it off.
 4. **Post-quantum.** lazer uses post-quantum key exchange by default on every
    TLS and QUIC connection it terminates. You can make it stricter or looser
    through resource configuration.
 5. **Migration.** QUIC connection migration works within a node. It also works
-   across nodes behind any QUIC-LB-aware L4 load balancer, with beep as the
-   reference implementation.
+   across nodes behind any QUIC-LB-aware L4 load balancer that reads lazer's
+   published QUIC-LB config, with beep as the reference implementation.
 6. **Footprint.** CPU and memory are lazer's first performance priority. lazer
    gives up throughput or latency when that buys large CPU or memory
    savings. CPU and memory are measured from the first release. Their goals

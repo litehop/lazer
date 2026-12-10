@@ -1,7 +1,10 @@
-# 0-RTT is off in the MVP
+---
+as_of: 2026-12-07
+kind: decision
+status: accepted
+---
 
-**Status:** Accepted
-**Date:** 2026-12-07
+# 0-RTT is off in the MVP
 
 ## Context
 
@@ -9,7 +12,7 @@ QUIC and TLS 1.3 0-RTT saves one round trip on resumed connections. Early data
 is replayable, and QUIC can process it before the client's address is
 validated. Supporting it safely spans the ticket model, anti-replay state,
 request policy, and per-request address-validation state from the QUIC stack.
-Options: `docs/design/zero-rtt-options.md`.
+Options: [zero-rtt-options.md](../research/zero-rtt-options.md).
 
 ## Decision
 

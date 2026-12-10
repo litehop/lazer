@@ -1,14 +1,14 @@
 ---
 as_of: 2026-12-07
-kind: design-draft
-status: draft
+kind: research
+status: non-normative
 ---
 
 # 0-RTT: threat model and options
 
-0-RTT is not an MVP priority (`../decisions/zero-rtt-not-in-mvp.md`). This doc
-records the option space, so a later decision doesn't start from zero. It does
-not choose a design.
+This non-normative doc records the 0-RTT option space as input for lazer-mrc,
+without choosing a design. 0-RTT is off in the MVP
+([zero-rtt-not-in-mvp.md](../decisions/zero-rtt-not-in-mvp.md)).
 
 ## The threats
 
@@ -140,8 +140,10 @@ routed to the instance that issued its ticket. Otherwise the server declines
     the handshake path;
   - PSK-identity routing in eBPF.
 
-Whatever option is chosen, address-validation state must reach L7 policy (see
-`quic-lb-and-migration.md`).
+Whatever option is chosen, L7 policy must know whether early data's address is
+validated. A new connection has no earlier validated address to fall back on,
+unlike a migrated path
+([quic-lb-and-migration.md](../design/quic-lb-and-migration.md#client-address-on-a-migrated-path)).
 
 ## Prior art
 
