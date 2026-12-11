@@ -70,8 +70,8 @@ transient infra flakes with `gh run rerun <run-id> --failed`. Post-merge:
 1. Call `ListAgents`; run `scripts/mayor-tick.sh --live-agents=<bare ids>`
    (omit the flag if none run). A sub-agent cannot list itself, so this is
    the only liveness signal.
-2. Act on the exit code (codes OR together; read
-   `.claude/mayor-tick-state.json`):
+2. Act on the exit code. Only the highest matching code is returned, so
+   check every list in `.claude/mayor-tick-state.json`, not just that one:
    - 0: noop.
    - 10: new ready beads in `bd_ready_ids`. Run
      `Agent(subagent_type="bead-triager", prompt="<bd ready --json --limit 0

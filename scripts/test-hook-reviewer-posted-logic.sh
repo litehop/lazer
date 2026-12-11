@@ -57,8 +57,8 @@ transcript "Review PR https://github.com/litehop/lazer/pull/77 (bead lazer-abc)"
 
 GH_JSON="$NO_REVIEW"; run_hook critical-reviewer false
 assert "blocks via exit 2 (the only code that keeps a subagent from stopping) when no review is posted" "$(blocks && echo 1 || echo 0)"
-assert "block reason on stderr names the posting script, --event and head so the reviewer knows the fix" "$(printf '%s' "$ERR" | grep -q 'scripts/gh-app-review.sh 77 --event.*bbbb' && echo 1 || echo 0)"
-assert "block reason does not tell the reviewer to use the Write tool, which it is disallowed from using" "$(printf '%s' "$ERR" | grep -q 'Write tool' && echo 0 || echo 1)"
+assert "block reason on stderr names the posting script, --event and head so the reviewer knows the fix" "$(grep -q 'scripts/gh-app-review.sh 77 --event.*bbbb' <<<"$ERR" && echo 1 || echo 0)"
+assert "block reason does not tell the reviewer to use the Write tool, which it is disallowed from using" "$(grep -q 'Write tool' <<<"$ERR" && echo 0 || echo 1)"
 assert "block reason teaches no operator-token fallback (gh api / stdin) that contradicts the reviewer's no-fallback rule" "$(printf '%s' "$ERR" | grep -qE 'gh api|--input' && echo 0 || echo 1)"
 assert "queried the PR number from the dispatch prompt" "$(grep -q 'pr view 77' "$GH_LOG" && echo 1 || echo 0)"
 
@@ -70,7 +70,7 @@ assert "blocks when the only review is on an older head (stale review is not a v
 
 GH_JSON="$NO_REVIEW"; run_hook critical-reviewer true
 assert "allows the stop when already blocked once, so the reviewer cannot loop forever" "$([ "$RC" -eq 0 ] && [ -z "$OUT" ] && echo 1 || echo 0)"
-assert "stop_hook_active allow is loud on stderr when no review was verified" "$(printf '%s' "$ERR" | grep -q 'WITHOUT a verified' && echo 1 || echo 0)"
+assert "stop_hook_active allow is loud on stderr when no review was verified" "$(grep -q 'WITHOUT a verified' <<<"$ERR" && echo 1 || echo 0)"
 assert "stop_hook_active still queries gh once, so a posted review is detected" "$([ "$(wc -l < "$GH_LOG")" -eq 1 ] && echo 1 || echo 0)"
 
 GH_JSON=$(json_with_review bbbb); run_hook critical-reviewer true
@@ -81,7 +81,7 @@ assert "a DISMISSED review does not count as posted (operator withdrew it; the g
 
 GH_FAIL=1 GH_JSON="" run_hook critical-reviewer false
 assert "allows the stop when gh fails, so a GitHub outage cannot hold the reviewer open" "$([ "$RC" -eq 0 ] && [ -z "$OUT" ] && echo 1 || echo 0)"
-assert "gh-failure allow is loud on stderr" "$(printf '%s' "$ERR" | grep -q 'WARNING' && echo 1 || echo 0)"
+assert "gh-failure allow is loud on stderr" "$(grep -q 'WARNING' <<<"$ERR" && echo 1 || echo 0)"
 
 GH_JSON="$NO_REVIEW"; run_hook worker false
 assert "passes non-reviewer subagents through without calling gh" "$([ "$RC" -eq 0 ] && [ -z "$OUT" ] && [ ! -s "$GH_LOG" ] && echo 1 || echo 0)"
@@ -100,7 +100,7 @@ assert "decoy PR cited before the anchor is ignored: the anchored PR is checked 
 
 transcript "Fix follows https://github.com/litehop/lazer/pull/231 and #232; please look at the findings"
 GH_JSON="$NO_REVIEW"; run_hook critical-reviewer false
-assert "decoy-only prompt passes through without calling gh (never guess a PR)" "$([ "$RC" -eq 0 ] && [ ! -s "$GH_LOG" ] && printf '%s' "$ERR" | grep -q 'not enforcing' && echo 1 || echo 0)"
+assert "decoy-only prompt passes through without calling gh (never guess a PR)" "$([ "$RC" -eq 0 ] && [ ! -s "$GH_LOG" ] && grep -q 'not enforcing' <<<"$ERR" && echo 1 || echo 0)"
 
 transcript "$(printf 'deliverable_type: pr\ndeliverable_ref: https://github.com/litehop/lazer/pull/55\n\n## Subagent final message\nsee https://github.com/litehop/lazer/pull/231')"
 GH_JSON="$NO_REVIEW"; run_hook critical-reviewer false

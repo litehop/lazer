@@ -19,7 +19,7 @@
 # Claude subagent), cluster-shape decisions on new `bd ready` beads, and
 # investigating anything below couldn't gate cleanly.
 #
-# Exit code taxonomy (OR-able -- if multiple signals fire, the HIGHEST wins):
+# Exit code taxonomy (if multiple signals fire, the HIGHEST wins):
 #   0  = noop, nothing for the mayor to do this tick.
 #   10 = new dispatchable beads in `bd ready` -- mayor picks cluster shape
 #        and dispatches workers.
@@ -422,8 +422,8 @@ pr_gate_ineligible_reason() {
   fi
 }
 
-# Highest-signal-wins exit code selection: non-zero exit codes are OR-able
-# -- the highest set signal wins if multiple fire. 30 (worktree/hygiene)
+# Highest-signal-wins exit code selection: the highest set signal wins if
+# multiple fire. 30 (worktree/hygiene)
 # outranks 20 (gate/queue exception) outranks 10 (new
 # dispatchable work) -- a worktree anomaly is the kind of thing that can
 # make a merge decision wrong, so it must not be masked by a same-tick
