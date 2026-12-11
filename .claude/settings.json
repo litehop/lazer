@@ -1,25 +1,82 @@
 {
+  "permissions": {
+    "defaultMode": "auto",
+    "allow": [
+      "Bash(bash -n *)",
+      "Bash(bash scripts/*)",
+      "Bash(bd *)",
+      "Bash(gh api *)",
+      "Bash(gh pr *)",
+      "Bash(gh run *)",
+      "Bash(git *)",
+      "Bash(jq *)",
+      "Bash(vale *)"
+    ]
+  },
+  "worktree": {
+    "baseRef": "fresh"
+  },
   "hooks": {
-    "SessionStart": [
+    "WorktreeCreate": [
       {
+        "matcher": "",
         "hooks": [
-          {
-            "command": "bash scripts/bd-prime-slim.sh",
-            "type": "command"
-          }
-        ],
-        "matcher": ""
+          { "type": "command", "command": "s=\"${CLAUDE_PROJECT_DIR:-}/scripts/create-worktree.sh\"; if [ -z \"${CLAUDE_PROJECT_DIR:-}\" ] || [ ! -r \"$s\" ]; then echo \"hook script unavailable: CLAUDE_PROJECT_DIR unset or script missing at $s; refusing\" >&2; exit 2; fi; exec bash \"$s\"", "timeout": 30 }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          { "type": "command", "command": "s=\"${CLAUDE_PROJECT_DIR:-}/scripts/assert-worktree-boundary.sh\"; if [ -z \"${CLAUDE_PROJECT_DIR:-}\" ] || [ ! -r \"$s\" ]; then echo \"hook script unavailable: CLAUDE_PROJECT_DIR unset or script missing at $s; refusing\" >&2; exit 2; fi; exec bash \"$s\"", "timeout": 5 },
+          { "type": "command", "command": "s=\"${CLAUDE_PROJECT_DIR:-}/scripts/guard-dashboard-timestamps.sh\"; if [ -z \"${CLAUDE_PROJECT_DIR:-}\" ] || [ ! -r \"$s\" ]; then echo \"hook script unavailable: CLAUDE_PROJECT_DIR unset or script missing at $s; refusing\" >&2; exit 2; fi; exec bash \"$s\"", "timeout": 5 },
+          { "type": "command", "command": "s=\"${CLAUDE_PROJECT_DIR:-}/scripts/check-doc-budget.sh\"; if [ -z \"${CLAUDE_PROJECT_DIR:-}\" ] || [ ! -r \"$s\" ]; then echo \"hook script unavailable: CLAUDE_PROJECT_DIR unset or script missing at $s; refusing\" >&2; exit 2; fi; exec bash \"$s\"", "timeout": 5 }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "s=\"${CLAUDE_PROJECT_DIR:-}/scripts/guard-mayor-checkout.sh\"; if [ -z \"${CLAUDE_PROJECT_DIR:-}\" ] || [ ! -r \"$s\" ]; then echo \"hook script unavailable: CLAUDE_PROJECT_DIR unset or script missing at $s; refusing\" >&2; exit 2; fi; exec bash \"$s\"", "timeout": 5 }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          { "type": "command", "command": "s=\"${CLAUDE_PROJECT_DIR:-}/scripts/stamp-dashboard-updated.sh\"; if [ -z \"${CLAUDE_PROJECT_DIR:-}\" ] || [ ! -r \"$s\" ]; then echo \"hook script unavailable: CLAUDE_PROJECT_DIR unset or script missing at $s; refusing\" >&2; exit 2; fi; exec bash \"$s\"", "timeout": 5 }
+        ]
       }
     ],
     "PreCompact": [
       {
+        "matcher": "",
         "hooks": [
-          {
-            "command": "bash scripts/bd-prime-slim.sh",
-            "type": "command"
-          }
-        ],
-        "matcher": ""
+          { "type": "command", "command": "s=\"${CLAUDE_PROJECT_DIR:-}/scripts/bd-prime-slim.sh\"; if [ -z \"${CLAUDE_PROJECT_DIR:-}\" ] || [ ! -r \"$s\" ]; then echo \"hook script unavailable: CLAUDE_PROJECT_DIR unset or script missing at $s; refusing\" >&2; exit 2; fi; exec bash \"$s\"" }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "",
+        "hooks": [
+          { "type": "command", "command": "s=\"${CLAUDE_PROJECT_DIR:-}/scripts/bd-prime-slim.sh\"; if [ -z \"${CLAUDE_PROJECT_DIR:-}\" ] || [ ! -r \"$s\" ]; then echo \"hook script unavailable: CLAUDE_PROJECT_DIR unset or script missing at $s; refusing\" >&2; exit 2; fi; exec bash \"$s\"" }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "",
+        "hooks": [
+          { "type": "command", "command": "s=\"${CLAUDE_PROJECT_DIR:-}/scripts/critical-reviewer-dispatch.sh\"; if [ -z \"${CLAUDE_PROJECT_DIR:-}\" ] || [ ! -r \"$s\" ]; then echo \"hook script unavailable: CLAUDE_PROJECT_DIR unset or script missing at $s; refusing\" >&2; exit 2; fi; exec bash \"$s\"", "timeout": 30 }
+        ]
+      },
+      {
+        "matcher": "critical-reviewer",
+        "hooks": [
+          { "type": "command", "command": "s=\"${CLAUDE_PROJECT_DIR:-}/scripts/hook-reviewer-posted.sh\"; if [ -z \"${CLAUDE_PROJECT_DIR:-}\" ] || [ ! -r \"$s\" ]; then echo \"hook script unavailable: CLAUDE_PROJECT_DIR unset or script missing at $s; refusing\" >&2; exit 2; fi; exec bash \"$s\"", "timeout": 30 }
+        ]
       }
     ]
   }
