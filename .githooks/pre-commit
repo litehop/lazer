@@ -1,0 +1,5 @@
+#!/bin/sh
+set -e
+bash scripts/check-findings-bead-refs.sh
+bash scripts/check-findings-closed-bead-refs.sh
+bash scripts/check-bead-id-refs.sh
