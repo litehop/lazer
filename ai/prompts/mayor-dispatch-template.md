@@ -16,7 +16,7 @@ Placeholders:
 - `<WORKTREE_ROOT>`: `<MAYOR_CHECKOUT>/ai/worktrees/`. Worker worktrees live
   here on branch `worker/agent-<hex>`, never under `.claude/worktrees/`.
 - `<ASSIGNED_WORKTREE>`: the worker's worktree, a child of `<WORKTREE_ROOT>`.
-- `<BEAD_ID>`: a full bead id such as `lazer-498.4`.
+- `<BEAD_ID>`: a full bead id, including any dotted child suffix.
 
 ## Agent call
 

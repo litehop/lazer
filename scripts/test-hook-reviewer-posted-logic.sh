@@ -118,6 +118,10 @@ transcript "Re-review https://github.com/litehop/lazer/pull/102"
 GH_JSON="$NO_REVIEW"; run_hook critical-reviewer false
 assert "accepts 'Re-review <pull URL>' without the word PR" "$(blocks && grep -q 'pr view 102' "$GH_LOG" && echo 1 || echo 0)"
 
+transcript "Review PR https://github.com/other-org/other-repo/pull/55"
+GH_JSON="$NO_REVIEW"; run_hook critical-reviewer false
+assert "a PR URL from another repo is not enforced and gh is never called -- the hook must not block a reviewer on a PR it cannot see" "$([ "$RC" -eq 0 ] && [ ! -s "$GH_LOG" ] && echo 1 || echo 0)"
+
 transcript "Review #231 conventions in the dispatch docs"
 GH_JSON="$NO_REVIEW"; run_hook critical-reviewer false
 assert "'Review #N' without PR is not an anchor (prose citing an issue must not trigger enforcement)" "$([ "$RC" -eq 0 ] && [ ! -s "$GH_LOG" ] && echo 1 || echo 0)"
