@@ -123,10 +123,10 @@ The `## critical-reviewer findings` header is load-bearing: the merge gate keys 
 
 Post per deliverable type:
 
-- **`pr`** (extract `<N>` from the URL): post ONE Pull Request Review as `litehop-reviewer[bot]` with `scripts/gh-app-review.sh`. Never use `gh pr review`, `gh api` or the operator's token. The call must start with `scripts/gh-app-review.sh` to match the allowlist, so no `jq` pipeline in front. Map the verdict to the event: `LGTM` and `LGTM-with-suggestions` to `APPROVE`; `needs-changes` and `needs-discussion` to `REQUEST_CHANGES`. Pass the markdown body on stdin through a quote-delimited heredoc, and one `--comment <path>:<line>:<text>` per finding whose evidence cites exactly one `path:line` inside the diff:
+- **`pr`** (extract `<N>` from the URL): post ONE Pull Request Review as `litehop-reviewer[bot]` with `scripts/gh-app-review.sh`. Never use `gh pr review`, `gh api` or the operator's token. The call must start with `scripts/gh-app-review.sh` to match the allowlist, so no `jq` pipeline in front. Map the verdict to the event: `LGTM` and `LGTM-with-suggestions` to `APPROVE`; `needs-changes` and `needs-discussion` to `REQUEST_CHANGES`. Pass the markdown body on stdin through a quote-delimited heredoc, and one `--comment <path> <line> RIGHT '<bullet text>'` per finding whose evidence cites exactly one `path:line` inside the diff (`LEFT` for a deleted line):
 
   ```bash
-  scripts/gh-app-review.sh <N> --event <EVENT> --comment '<path>:<line>:<bullet text>' <<'EOF'
+  scripts/gh-app-review.sh <N> --event <EVENT> --comment <path> <line> RIGHT '<bullet text>' <<'EOF'
   ## critical-reviewer findings
   ...
   EOF

@@ -959,7 +959,7 @@ sync_checkout_to_main() {
 # Bead ids a merged PR body declares fully done: every id on a `Closes:` line
 # (one line per bead by convention; several ids on one line also count).
 # `Refs:` lines name partial work and are never read. Ids are lazer-xxx or a
-# dotted child (lazer-498.3); output is sorted and unique.
+# dotted child (lazer-xxx.N); output is sorted and unique.
 extract_closes_ids() {
   printf '%s\n' "$1" \
     | { grep -iE '^[[:space:]]*Closes:' || true; } \

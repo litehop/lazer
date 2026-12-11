@@ -8,6 +8,7 @@
 
 # Mayor tooling: worker worktrees, scratch, runtime state
 ai/worktrees/
+.claude/worktrees/
 temp/
 .claude/review-queue/
 .claude/mayor-tick-state.json
