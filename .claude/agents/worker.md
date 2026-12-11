@@ -99,7 +99,7 @@ git add <files>
 git commit -F .tmp-commit.md   # type(scope): what and why
 
 # 6. Push and open the PR. Put one line per bead in the PR body:
-#   Closes: <full bead id>   (fully done)
+#   Closes: <full bead id>   (fully done; also git rm that bead's ai/findings/ files)
 #   Refs: <full bead id>     (partial; say what is left)
 # Cluster PR titles name every full bead id; "N beads incl." closes none.
 # On any harness or hook refusal, STOP and report; the mayor opens the PR.

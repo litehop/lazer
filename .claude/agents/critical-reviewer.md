@@ -38,7 +38,7 @@ Ask if the deliverable is unclear.
 5. **ADR states a decision.** In `docs/decisions/`, the Decision section chooses; it is not an open question. Open questions belong in a bead or design draft.
 6. **Rule 16 and 17.** Does prose restate a linked doc, narrate how a decision was reached, or defend against an unraised objection? Does an artefact written for another agent open with its answer first?
 7. **Unknown bead ids.** Every bead id the diff or PR body cites must exist (`bd show <id>`). Ids match `lazer-[a-z0-9]{3}(\.[0-9]+)*`.
-8. **Bead lines.** The PR body has one `Closes:` or `Refs:` line per bead, with full ids. A `Closes:` bead must be fully done. Cluster titles name every full id.
+8. **Bead lines.** The PR body has one `Closes:` or `Refs:` line per bead, with full ids. A `Closes:` bead must be fully done, and the diff deletes every tracked `ai/findings/` file whose `Bead:` header names it; a leftover one is HIGH, since `scripts/check-findings-closed-bead-refs.sh` fails CI once the tick closes the bead. Cluster titles name every full id.
 9. **Test intent.** Do tests state WHY the behavior matters? A test that cannot fail when the logic breaks is documentation. A bug fix needs a failing-on-revert test (Rules 9, 14).
 10. **Test edits.** A modified test is legitimate if it now asserts a stronger invariant, suspect if it was relaxed to fit the fix.
 11. **Bead refs in source.** Flag bead ids, PR numbers or issue refs in source or comments.

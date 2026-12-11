@@ -9,9 +9,9 @@
 #   Docs zone (ai/, docs/, .github/): citing a bead is allowed, but the ID
 #     must exist. An unknown ID is a typo or a fabricated reference.
 #
-# Existence comes from one `bd list` call. Without `bd` (CI) the lookup is
-# skipped and the check passes with a notice; with `bd` present but failing
-# or empty it fails, so a broken lookup never reads as a clean run.
+# Existence comes from .beads/issues.jsonl (bd's git-tracked export), so CI
+# validates the same way as a local commit. A missing, unreadable or empty
+# export fails, so a broken lookup never reads as a clean run.
 #
 # The regex is word-anchored: lazer-abc must not be a slice of a longer
 # hyphenated or alphanumeric word (lazer-abcd, lazer-foo-bar).
@@ -53,15 +53,10 @@ if [ -z "$code_raw" ] && [ -z "$docs_raw" ]; then
   exit 0
 fi
 
-if ! command -v bd >/dev/null 2>&1; then
-  echo "bead-id-refs: bd not found, existence lookup skipped"
-  exit 0
-fi
-
-bead_ids=$(bd list --all --flat --no-pager -n 0 --brief --json 2>/dev/null \
-  | grep -oE '^ {4}"id": "[^"]+"' | sed -E 's/^ +"id": "([^"]+)"/\1/' || true)
+ISSUES_FILE=".beads/issues.jsonl"
+bead_ids=$(jq -r 'select(._type == "issue") | .id' "$ISSUES_FILE" 2>/dev/null || true)
 if [ -z "$bead_ids" ]; then
-  echo "bead-id-refs: 'bd list' returned no bead IDs -- cannot verify references, refusing to pass" >&2
+  echo "bead-id-refs: no bead IDs readable from $ISSUES_FILE -- cannot verify references, refusing to pass" >&2
   exit 1
 fi
 

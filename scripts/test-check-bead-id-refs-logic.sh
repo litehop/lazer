@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Logic test for scripts/check-bead-id-refs.sh.
 #
-# Runs the REAL script against disposable sandbox git repos with a stub `bd`,
-# so results never depend on the host tracker. Fixtures use synthetic IDs
-# (lazer-aaa existing, lazer-zzz unknown); this file is excluded from the
-# guard's own sweep for that reason.
+# Runs the REAL script against disposable sandbox git repos whose
+# .beads/issues.jsonl fixture lists the known beads, so results never depend
+# on the host tracker. Fixtures use synthetic IDs (lazer-aaa existing,
+# lazer-zzz unknown); this file is excluded from the guard's own sweep.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
@@ -20,34 +20,20 @@ assert() {
 SANDBOX_ROOT=$(mktemp -d)
 trap 'rm -rf "$SANDBOX_ROOT"' EXIT
 
-# Stub bd: `bd list --json` emits $BD_STUB_IDS in bd's 4-space-indented shape;
-# unset BD_STUB_IDS makes it fail (bd present but broken).
-BD_STUB_DIR="$SANDBOX_ROOT/bd-stub"
-mkdir -p "$BD_STUB_DIR"
-cat > "$BD_STUB_DIR/bd" <<'STUBEOF'
-#!/usr/bin/env bash
-[ -n "${BD_STUB_IDS:-}" ] || exit 1
-echo '['
-for id in $BD_STUB_IDS; do
-  printf '  {\n    "id": "%s",\n    "title": "t"\n  },\n' "$id"
-done
-echo ']'
-STUBEOF
-chmod +x "$BD_STUB_DIR/bd"
+# Known beads written into each sandbox's export; EXPORT_IDS="" writes none.
+EXPORT_IDS="lazer-aaa lazer-bbb.1"
 
-# Minimal PATH without bd: coreutils/git dirs only, for the "bd absent" case.
-NOBD_DIR="$SANDBOX_ROOT/nobd-bin"
-mkdir -p "$NOBD_DIR"
-for t in git bash env grep sed mktemp rm cat dirname head awk tr sort; do
-  p=$(command -v "$t") && ln -s "$p" "$NOBD_DIR/$t"
-done
-
-# sandbox <name> <path> <content>: one-file repo; echoes the dir.
+# sandbox <name> <path> <content>: one-file repo plus the bead export; echoes the dir.
 sandbox() {
-  local d="$SANDBOX_ROOT/$1"
+  local d="$SANDBOX_ROOT/$1" id
   run_git init -q -b main "$d"
   run_git -C "$d" config user.email test@example.com
   run_git -C "$d" config user.name Test
+  mkdir -p "$d/.beads"
+  : > "$d/.beads/issues.jsonl"
+  for id in $EXPORT_IDS; do
+    printf '{"_type":"issue","id":"%s","title":"t"}\n' "$id" >> "$d/.beads/issues.jsonl"
+  done
   mkdir -p "$d/$(dirname "$2")"
   printf '%s\n' "$3" > "$d/$2"
   run_git -C "$d" add -A
@@ -55,13 +41,11 @@ sandbox() {
   echo "$d"
 }
 
-# gate <dir> [path-override]: runs the script; sets RC and OUT.
+# gate <dir>: runs the script; sets RC and OUT.
 gate() {
   RC=0
-  OUT=$(cd "$1" && PATH="${2:-$BD_STUB_DIR:$PATH}" bash "$SCRIPT" 2>&1) || RC=$?
+  OUT=$(cd "$1" && bash "$SCRIPT" 2>&1) || RC=$?
 }
-
-export BD_STUB_IDS="lazer-aaa lazer-bbb.1"
 
 d=$(sandbox clean src/main.sh 'echo hello')
 gate "$d"
@@ -98,14 +82,12 @@ d=$(sandbox beads-export .beads/issues.jsonl '{"id":"lazer-zzz"}')
 gate "$d"
 assert "the .beads export is not scanned, since it legitimately holds every ID" "$([ "$RC" = 0 ] && echo 1 || echo 0)"
 
-d=$(sandbox no-bd docs/a.md 'Input for lazer-zzz.')
-gate "$d" "$NOBD_DIR"
-assert "without bd (CI) the existence lookup is skipped and the gate passes instead of false-failing" \
-  "$([ "$RC" = 0 ] && [[ "$OUT" == *"skipped"* ]] && echo 1 || echo 0)"
+EXPORT_IDS=""
+d=$(sandbox empty-export docs/a.md 'Input for lazer-aaa.')
+gate "$d"
+assert "an empty bead export fails the gate, so CI never passes docs refs it could not check" \
+  "$([ "$RC" != 0 ] && [[ "$OUT" == *"refusing to pass"* ]] && echo 1 || echo 0)"
 
-d=$(sandbox bd-broken docs/a.md 'Input for lazer-aaa.')
-RC=0; OUT=$(cd "$d" && env -u BD_STUB_IDS PATH="$BD_STUB_DIR:$PATH" bash "$SCRIPT" 2>&1) || RC=$?
-assert "a failing bd lookup fails the gate rather than reading as a clean run" "$([ "$RC" != 0 ] && echo 1 || echo 0)"
 
 echo "Results: ${PASS} passed, ${FAIL} failed"
 [ "$FAIL" -eq 0 ]
