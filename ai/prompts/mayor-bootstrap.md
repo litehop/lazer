@@ -50,9 +50,8 @@ first: exit 0 still broken, dispatch; exit 1 already fixed, close as
 per bead: `Closes: <id>` when fully done, `Refs: <id>` when partial. The tick
 closes `Closes:` beads on merge. Never use `--merge`, `--admin` or
 `--delete-branch`. Merge by hand only as
-`gh pr merge <N> --match-head-commit <sha>`. Ruleset 29271347 runs the merge
-queue on `main` (MERGE method, all-green grouping, 1 to 5 entries). It
-requires no checks yet; `script-tests` becomes required under lazer-498.8. Read the log before rerunning a failure; rerun only
+`gh pr merge <N> --match-head-commit <sha>`. `main` merges through a merge
+queue. Required checks: `gh api repos/litehop/lazer/rulesets`. Read the log before rerunning a failure; rerun only
 transient infra flakes with `gh run rerun <run-id> --failed`. Post-merge:
 `git pull --ff-only`, update the dashboard, summarise each merge with
 `Agent(subagent_type="diff-summarizer", prompt="gh pr diff <N>")`.
