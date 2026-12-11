@@ -1,0 +1,30 @@
+name: CI
+
+# The merge queue requires `script-tests`. Both triggers must stay: a required
+# check that does not run on merge_group blocks the queue.
+on:
+  pull_request:
+  merge_group:
+
+permissions:
+  contents: read
+
+jobs:
+  script-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Full history: check-doc-budget.sh diffs against the merge-base with origin/main.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Script tests
+        run: bash scripts/run-script-tests.sh
+      - name: Doc budget
+        run: bash scripts/check-doc-budget.sh origin/main
+      - name: Bead ID references
+        run: bash scripts/check-bead-id-refs.sh
+      # Also fails a tracked finding with no `Bead:` header in its first 5 lines.
+      - name: Findings of closed beads are deleted
+        run: bash scripts/check-findings-closed-bead-refs.sh
