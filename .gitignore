@@ -6,6 +6,12 @@
 .beads/proxieddb/
 *.gate.lock*
 
+# Mayor tooling: worker worktrees, scratch, runtime state
+ai/worktrees/
+temp/
+.claude/review-queue/
+.claude/mayor-tick-state.json
+
 # Vale: synced style packages (vale sync); config/vocabularies and lazer styles stay tracked
 .vale/styles/*
 !.vale/styles/lazer/
