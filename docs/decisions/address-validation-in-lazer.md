@@ -1,5 +1,5 @@
 ---
-as_of: 2026-12-10
+as_of: 2026-12-14
 kind: decision
 status: proposed
 ---
@@ -8,9 +8,8 @@ status: proposed
 
 ## Context
 
-The forwarded client address, and any IP-based policy, are only trustworthy
-for addresses QUIC has validated. A migrated path is unvalidated until
-PATH_RESPONSE arrives.
+Any IP-based policy is only trustworthy for addresses QUIC has validated. A
+migrated path is unvalidated until PATH_RESPONSE arrives.
 
 ## Decision
 
@@ -19,8 +18,8 @@ PATH_RESPONSE arrives.
 - The L4 load balancer performs no address validation; a flow it admits has
   no proven address.
 - On a migrated path, lazer uses the last validated client address for IP-based
-  decisions and for `Forwarded` / `X-Forwarded-For` until path validation
-  completes.
+  decisions, and for the client address it sends to backends, until path
+  validation completes.
 
 ## Rationale
 
