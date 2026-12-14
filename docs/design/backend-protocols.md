@@ -53,8 +53,10 @@ semantics), RFC 9113 §8.2–8.3 (h2) and RFC 9114 §4.2–4.3 (h3) do.
   HTTP/1.1 chunked trailers exist, but backends rarely support them.
 - **Hop-by-hop headers** (`Connection`, `Keep-Alive`, `TE`, `Upgrade`): lazer
   drops or converts them, and never passes them through.
-- **Client address:** lazer adds no `Forwarded` or `X-Forwarded-For` header. Backends see the client IP as the source address of their
-  connection instead; lazer-9co decides how.
+- **Added headers:** apart from headers a route configures, lazer adds only
+  headers defined by an RFC, never `X-Forwarded-*` or other de facto headers.
+- **Client address:** lazer-9co decides whether backends get the client IP
+  in `Forwarded` (RFC 7239) or as the source address of their connection.
 
 ## TLS passthrough (TLSRoute)
 

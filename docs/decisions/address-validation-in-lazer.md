@@ -18,7 +18,8 @@ migrated path is unvalidated until PATH_RESPONSE arrives.
 - The L4 load balancer performs no address validation; a flow it admits has
   no proven address.
 - On a migrated path, lazer uses the last validated client address for IP-based
-  decisions until path validation completes.
+  decisions, and for the client address it sends to backends, until path
+  validation completes.
 
 ## Rationale
 

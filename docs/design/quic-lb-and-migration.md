@@ -83,6 +83,7 @@ Stateless Retry offload to the load balancer is not planned.
 ### Client address on a migrated path
 
 After a migration, lazer uses the last validated client address for IP-based
-decisions, and switches to the new address once path validation completes.
+decisions and for the client address it sends to backends. It switches to the
+new address once path validation completes.
 This mirrors RFC 9000 §9.3.2, under which an endpoint reverts to the last
 validated peer address when validation fails.
